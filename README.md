@@ -69,7 +69,7 @@ The second command creates a single HTML file for an offline presentation. The c
 
 ## Scope and sources
 
-The public release contains the web application, processed map data and analysis code. The instructor copy also includes the ArcMap workspace. Rebuilding the spatial outputs requires ArcGIS Desktop with ArcPy, NumPy and the prepared geodatabase. Some scripts also require staging workspaces or layer templates. Rebuilding the basemap requires the original OpenStreetMap GeoPackage. Work on a separate copy when rerunning GIS operations.
+The public release contains the web application, processed map data and analysis code. The full desktop ArcMap workspace and original downloads are outside this release. Rebuilding the spatial outputs requires ArcGIS Desktop with ArcPy, NumPy and the prepared geodatabase. Some scripts also require staging workspaces or layer templates. Rebuilding the basemap requires the original OpenStreetMap GeoPackage. Work on a separate copy when rerunning GIS operations.
 
 See [Data sources and terms of use](DATA_SOURCES.md) for UNITAR–UNOSAT, WorldPop, OpenStreetMap and Wikimapia credits.
 
