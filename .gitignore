@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.zip
+*.gdb/
+*.mxd
+*.lock
+.env*
+Thumbs.db
+.DS_Store
+/WebGIS_Jobar_EN.html

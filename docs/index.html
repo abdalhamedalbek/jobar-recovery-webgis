@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="An interactive map of building damage and reconstruction priorities in Jobar and Eastern Ghouta.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Recovery Map | Jobar and Eastern Ghouta</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="walkthrough-data.js"></script>
+  <script defer src="basemap-data.js"></script>
+  <script defer src="basemap.js"></script>
+  <script defer src="relief.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><strong>Recovery Map</strong><span>Jobar and Eastern Ghouta</span></div>
+      </div>
+      <button type="button" id="about-open" class="plain-button"><span class="info-icon" aria-hidden="true">?</span> About the map</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Where should reconstruction begin?</h1>
+      <p>Choose the layers you want to see together on the map, then explore reconstruction priorities and coverage.</p>
+    </section>
+
+    <nav class="walkthrough" aria-label="Map controls and analysis views">
+      <div class="walkthrough-group">
+        <h2 id="input-layers-title">Map layers</h2>
+        <div class="view-tabs" role="group" aria-labelledby="input-layers-title">
+          <button type="button" data-layer="study" aria-pressed="true">Study area</button>
+          <button type="button" data-layer="preparation" aria-pressed="false">Data preparation</button>
+          <button type="button" data-layer="points" aria-pressed="false">Damage points</button>
+          <button type="button" data-layer="population" aria-pressed="false">Population</button>
+          <button type="button" data-layer="health" aria-pressed="false">Health access</button>
+        </div>
+      </div>
+      <div class="walkthrough-group">
+        <h2>Analysis &amp; scenarios</h2>
+        <div class="view-tabs">
+          <button type="button" data-mode="damage" aria-pressed="false">Recorded damage</button>
+          <button type="button" data-mode="priority" aria-pressed="false">Reconstruction priority</button>
+          <button type="button" data-mode="stability" aria-pressed="false">Priority check</button>
+          <button type="button" data-mode="coverage" aria-pressed="false">Coverage scenarios</button>
+        </div>
+      </div>
+    </nav>
+
+    <div id="mobile-controls"></div>
+    <div class="workspace">
+      <section class="map-card" aria-labelledby="map-title">
+        <div class="map-toolbar">
+          <div class="map-title">
+            <span class="map-mark" aria-hidden="true"></span>
+            <h2 id="map-title">Jobar and Eastern Ghouta</h2>
+          </div>
+          <div class="map-filters">
+            <label class="area-picker">
+              <span class="sr-only">Go to an area</span>
+              <select id="area-select"><option value="">Go to an area</option></select>
+            </label>
+            <div class="scale-picker" id="scale-picker" role="group" aria-label="Grid cell size" hidden>
+              <button type="button" data-grid="100" aria-pressed="true"><bdi>100</bdi> m</button>
+              <button type="button" data-grid="250" aria-pressed="false"><bdi>250</bdi> m</button>
+            </div>
+            <div class="scale-picker camera-picker" id="camera-picker" role="group" aria-label="Map display" hidden>
+              <button type="button" data-camera="flat" aria-pressed="false">2D</button>
+              <button type="button" data-camera="relief" aria-pressed="true">3D</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-surface" id="map-surface">
+          <canvas id="map" tabindex="0" aria-label="Interactive study area map. Use the arrow keys to pan and plus or minus to zoom." aria-describedby="map-hint"></canvas>
+          <div class="map-ui map-controls" aria-label="Map controls">
+            <div class="north-mark" title="North"><span aria-hidden="true"></span><b>N</b></div>
+            <div class="zoom-controls">
+              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" id="reset-map" aria-label="Show the full study area" title="Show the full study area"><span class="reset-icon" aria-hidden="true"></span></button>
+            </div>
+            <div class="zoom-controls orbit-controls" id="orbit-controls" aria-label="Rotate the map">
+              <button type="button" id="rotate-left" aria-label="Rotate left" title="Rotate left">↶</button>
+              <button type="button" id="rotate-right" aria-label="Rotate right" title="Rotate right">↷</button>
+            </div>
+          </div>
+          <div class="map-ui legend" id="legend" aria-label="Map legend"></div>
+          <a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+          <div class="map-ui distance-scale" id="distance-scale" aria-hidden="true"><span></span><b></b></div>
+          <div class="map-error" id="map-error" hidden>The map data could not load. Reopen this page.</div>
+        </div>
+        <div class="map-footer">
+          <span id="map-hint">Drag to rotate and tilt. Select a column to see its details.</span>
+          <label class="roads-toggle"><input type="checkbox" id="roads-toggle" checked> Streets</label>
+        </div>
+      </section>
+
+      <aside class="readout" aria-labelledby="panel-title">
+        <div class="panel-head" aria-live="polite">
+          <h2 id="panel-title">Study area</h2>
+          <p id="panel-intro"></p>
+          <div class="visible-layers"><span>On this map</span><span id="visible-layers"></span></div>
+          <label class="layer-details" id="layer-details-control" hidden>
+            <span>Layer details</span>
+            <select id="layer-details"></select>
+          </label>
+        </div>
+        <section id="coverage-controls" class="coverage-controls" hidden aria-labelledby="coverage-title">
+          <div class="coverage-label">
+            <h3 id="coverage-title">Coverage cap</h3>
+            <output id="coverage-value" for="coverage-range">10%</output>
+          </div>
+          <input id="coverage-range" type="range" min="0" max="100" step="1" value="10" aria-labelledby="coverage-title" aria-describedby="coverage-hint">
+          <p id="coverage-hint" class="coverage-hint">Drag the slider or use the arrow keys to set any whole percentage from 0 to 100.</p>
+          <div class="presets" role="group" aria-label="Coverage presets">
+            <button type="button" data-coverage="10" aria-pressed="true">10%</button>
+            <button type="button" data-coverage="20" aria-pressed="false">20%</button>
+            <button type="button" data-coverage="30" aria-pressed="false">30%</button>
+            <button type="button" data-coverage="50" aria-pressed="false">50%</button>
+            <button type="button" data-coverage="100" aria-pressed="false">100%</button>
+          </div>
+        </section>
+        <div id="overview" class="overview" aria-live="polite"></div>
+        <section id="selection" class="selection" aria-labelledby="selection-title" aria-live="polite">
+          <div class="selection-header"><h3 id="selection-title">Cell details</h3><button type="button" id="clear-cell" class="clear-button" aria-label="Clear selected cell" hidden>×</button></div>
+          <div id="cell-details"><p class="muted">Select a cell on the map to see its details.</p></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>2016 damage assessment · 2025 population estimates · © OpenStreetMap contributors</span>
+      <button type="button" id="sources-open" class="text-button">How were results calculated?</button>
+    </footer>
+  </main>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <form method="dialog" class="dialog-top">
+      <h2 id="about-title">About the map</h2>
+      <button class="clear-button" aria-label="Close" autofocus>×</button>
+    </form>
+    <p>This map supports planning for the assessment and repair of damaged buildings. Each grid cell summarizes data for part of the study area.</p>
+    <dl class="about-notes">
+      <div><dt>Local basemap</dt><dd>Mapped streets, building outlines, land use, and waterways provide geographic context for Jobar and Eastern Ghouta.</dd></div>
+      <div><dt>Recorded damage</dt><dd>The 2016 satellite assessment classifies recorded building damage as destroyed, severe, or moderate. A zero indicates that the available assessment contains no damage record for that cell.</dd></div>
+      <div><dt>Map layers</dt><dd>Turn layers on or off individually. Violet squares show missing population data, dots show recorded damage, blue shading shows estimated population, and colored grid outlines show access to health care.</dd></div>
+      <div><dt>Reconstruction priority</dt><dd>The baseline score gives equal weight to recorded damage, estimated population, and difficulty reaching health care. The access measure is road-network distance to the nearest mapped hospital or clinic. A score requires data for all three indicators.</dd></div>
+      <div><dt>Expanding coverage</dt><dd>Scenarios start with the highest-priority eligible damaged cells. The percentage caps the share of eligible land area on the selected grid. A financial budget scenario would require estimates of intervention costs.</dd></div>
+      <div><dt>Grid resolution</dt><dd>The 100 m grid shows more local detail, and the 250 m grid shows broader patterns. Switch between them to compare the same place.</dd></div>
+      <div><dt>Colors and coverage</dt><dd>Cell colors show the number of recorded damage cases in the Recorded damage, Reconstruction priority, and Coverage scenarios views. A violet outline marks the cells added when the coverage cap increases.</dd></div>
+      <div><dt>Priority and height</dt><dd>Taller columns show higher priority in 3D. In 2D, larger dots show higher priority. The Recorded damage view uses height to show damage counts on a square-root scale. Coverage scenarios raise the included cells according to their priority scores.</dd></div>
+      <div><dt>Priority check</dt><dd>We varied the weights 1,000 times. The map shows how often each scored cell ranked in the top 20%. Only damaged cells with all three indicators can enter a coverage scenario.</dd></div>
+      <div><dt>What the map can tell us</dt><dd>The data come from different years. The results can guide field assessments. They cannot establish current building safety, facility operations or repair costs.</dd></div>
+      <div><dt>Project team</dt><dd>ABDALHAMID ALBEIK, ABDULRAHMAN MAEEN AL-HABBARI, SAMI QURABI</dd><dt>Course instructor</dt><dd>Dr.Öğr.Üyesi SOHAIB K M ABUJAYYAB</dd></div>
+    </dl>
+    <div class="source-links">
+      <a href="https://unosat.org/products/1132" target="_blank" rel="noopener">UNOSAT</a>
+      <a href="https://doi.org/10.5258/SOTON/WP00839" target="_blank" rel="noopener">WorldPop</a>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+      <a href="https://wikimapia.org/" target="_blank" rel="noopener">Wikimapia.org</a>
+      <a href="https://github.com/abdalhamedalbek/jobar-recovery-webgis" target="_blank" rel="noopener">Code and methods</a>
+    </div>
+  </dialog>
+</body>
+</html>

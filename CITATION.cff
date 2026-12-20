@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this release when using the WebGIS or its results."
+type: software
+title: "Reconstruction Priorities in Jobar and Eastern Ghouta, Syria"
+version: "1.0.0"
+authors:
+  - family-names: "ALBEIK"
+    given-names: "ABDALHAMID"
+  - family-names: "AL-HABBARI"
+    given-names: "ABDULRAHMAN MAEEN"
+  - family-names: "QURABI"
+    given-names: "SAMI"
+repository-code: "https://github.com/abdalhamedalbek/jobar-recovery-webgis"
+url: "https://abdalhamedalbek.github.io/jobar-recovery-webgis/"
