@@ -79,9 +79,9 @@
   const studyColor = "#d0e5db";
   const qualityColor = "#7b4a9a";
   const pointClasses = [
-    {label: "Moderate damage", color: "#429475"},
-    {label: "Severe damage", color: "#c67d2b"},
-    {label: "Destroyed", color: "#6e3c2a"},
+    {label: "Moderate damage", color: "#e6a20c"},
+    {label: "Severe damage", color: "#eb5324"},
+    {label: "Destroyed", color: "#851537"},
   ];
   const populationNoData = "#a7adb3";
   const populationBands = [
@@ -214,7 +214,7 @@
       ctx.strokeStyle = qualityColor;
       ctx.lineWidth = 0.95 / scale;
     } else {
-      ctx.globalAlpha = 0.91;
+      ctx.globalAlpha = inputVisible("points") ? 0.56 : 0.91;
     }
     for (let row = fromRow; row < toRow; row += 1) {
       for (let col = fromCol; col < toCol; col += 1) {
@@ -241,18 +241,23 @@
   }
 
   function drawPoints(visible) {
-    const radius = Math.min(3.4, 1.55 * Math.sqrt(scale / fitScale)) / scale;
+    const size = Math.min(3.8, 1.13 * Math.sqrt(scale / fitScale));
+    const radius = size / scale;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = Math.min(0.95, size * 0.235) / scale;
     walkthrough.damagePoints.forEach((group, index) => {
       ctx.fillStyle = pointClasses[index].color;
-      ctx.beginPath();
       for (const [x, y] of group) {
         if (x < visible[0] - radius || y < visible[1] - radius
             || x > visible[2] + radius || y > visible[3] + radius) continue;
-        ctx.moveTo(x + radius, y);
+        ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       }
-      ctx.fill();
     });
+    ctx.restore();
     if (state.mode !== "points" || !state.inspected) return;
     const {x, y, category} = state.inspected;
     ctx.beginPath();
@@ -341,7 +346,7 @@
           ctx.strokeStyle = color;
           ctx.lineWidth = 1.35 / scale;
         } else {
-          ctx.fillStyle = color + "df";
+          ctx.fillStyle = color + (inputVisible("points") ? "91" : "df");
           ctx.fill(cell.path, "evenodd");
           ctx.strokeStyle = "#ffffff58";
           ctx.lineWidth = 0.55 / scale;
@@ -620,7 +625,8 @@
       colors = outline("Pixel has NoData", qualityColor);
     } else if (state.mode === "points") {
       title = "Recorded damage class";
-      colors = pointClasses.map(({color, label}) => row(label, "background:" + color, "swatch-point")).join("");
+      colors = pointClasses.map(({color, label}) =>
+        row(label, "background:" + color + ";box-shadow:0 0 0 1px #1235", "swatch-point")).join("");
     } else if (state.mode === "population") {
       title = "Estimated people per pixel";
       colors = bandRows([...populationBands].reverse()) + row("No data", "background:" + populationNoData);

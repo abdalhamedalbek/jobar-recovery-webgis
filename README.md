@@ -27,6 +27,12 @@ Open the live map or download this repository, extract it and open [docs/index.h
 
 For example, Jobar cell **G100_R062_C014** contains one severe damage observation, about **149** estimated residents and a **5.03 km** route to mapped health care. It scored **34.0/100** and stayed in the top fifth in all 1,000 weight tests. Its cumulative area threshold is **23.51%**, so it enters the selection as the slider moves from **23% to 24%**. The priority test ranks scored cells, while the slider accumulates the area of eligible damaged cells.
 
+## Reading Damage points
+
+Each dot represents one of 10,458 records from the 2016 UNOSAT assessment. Gold marks **moderate damage**, orange marks **severe damage** and burgundy marks **destroyed**. Select a dot to see its class and source.
+
+Thin white outlines help separate nearby points. When **Damage points** is on, the **Population** and **Health access** fills become lighter. Turning the points off restores the original shading. These display settings leave the grid counts, priority scores and coverage scenarios unchanged.
+
 ## Reading Population
 
 Select **Population** to see WorldPop estimates for 2025. Click a 100 × 100 m pixel to read its estimated population. The colors group values for display only. Both priority grids use the original numerical estimates.
