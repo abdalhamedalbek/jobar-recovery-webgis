@@ -27,6 +27,20 @@ Open the live map or download this repository, extract it and open [docs/index.h
 
 For example, Jobar cell **G100_R062_C014** contains one severe damage observation, about **149** estimated residents and a **5.03 km** route to mapped health care. It scored **34.0/100** and stayed in the top fifth in all 1,000 weight tests. Its cumulative area threshold is **23.51%**, so it enters the selection as the slider moves from **23% to 24%**. The priority test ranks scored cells, while the slider accumulates the area of eligible damaged cells.
 
+## Reading Population
+
+Select **Population** to see WorldPop estimates for 2025. Click a 100 × 100 m pixel to read its estimated population. The colors group values for display only. Both priority grids use the original numerical estimates.
+
+| Pixel color | Estimated residents |
+| --- | --- |
+| Pale cyan | Under 10 |
+| Light turquoise | 10 to under 25 |
+| Turquoise | 25 to under 50 |
+| Sky blue | 50 to under 75 |
+| Royal blue | 75 to under 150 |
+| Deep purple | 150 or more |
+| Gray | No estimate available |
+
 ## Reading Health access and Services
 
 ![Health access and Services on the 100 m grid. A selected cell in Jobar links to a hospital in Irbin, 5.03 km away by road.](images/health-services.jpg)
@@ -41,7 +55,7 @@ For example, Jobar cell **G100_R062_C014** contains one severe damage observatio
 | Red | 3 km or more |
 | Gray | Distance unavailable. The cell has no priority score. |
 
-When **Population** is on, the distance colors move to the cell borders so the blue population layer remains visible. Use **Layer details** to choose which layer to inspect.
+When **Population** is on, the distance colors move to the cell borders so the population shading remains visible. Use **Layer details** to choose which layer to inspect.
 
 **Services** displays 251 OpenStreetMap records across 38 service types. Filter by group, use the menu for a single type, or select **Pharmacies** for the eight pharmacy records. Hover over or tap a marker to see its type and area. Turn off **Health access** to view pharmacies alone. With Health access on, hospitals and clinics remain visible.
 

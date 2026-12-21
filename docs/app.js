@@ -29,7 +29,7 @@
     },
     population: {
       title: "Estimated population",
-      intro: "Blue pixels show WorldPop's 2025 population estimates. This layer helps show where reconstruction could serve more residents.",
+      intro: "Each 100 × 100 m pixel shows the estimated number of residents in 2025. Pale cyan means fewer residents. Deep purple means 150 or more.",
     },
     health: {
       title: "Health access",
@@ -83,11 +83,14 @@
     {label: "Severe damage", color: "#c67d2b"},
     {label: "Destroyed", color: "#6e3c2a"},
   ];
+  const populationNoData = "#a7adb3";
   const populationBands = [
-    {min: 150, color: "#154f6a", label: "150 or more"},
-    {min: 75, color: "#417f9b", label: "75 to under 150"},
-    {min: 25, color: "#85b5c5", label: "25 to under 75"},
-    {min: 0, color: "#d7e9ee", label: "Under 25"},
+    {min: 150, color: "#31176e", label: "150 or more"},
+    {min: 75, color: "#2444bd", label: "75 to under 150"},
+    {min: 50, color: "#148adb", label: "50 to under 75"},
+    {min: 25, color: "#1ec6d4", label: "25 to under 50"},
+    {min: 10, color: "#92e6ec", label: "10 to under 25"},
+    {min: 0, color: "#e2f6fc", label: "Under 10"},
   ];
   const accessBands = [
     {min: 3000, color: "#c63345", label: "3 km or more"},
@@ -211,7 +214,7 @@
       ctx.strokeStyle = qualityColor;
       ctx.lineWidth = 0.95 / scale;
     } else {
-      ctx.globalAlpha = 0.78;
+      ctx.globalAlpha = 0.91;
     }
     for (let row = fromRow; row < toRow; row += 1) {
       for (let col = fromCol; col < toCol; col += 1) {
@@ -222,7 +225,7 @@
           ctx.fillRect(x, y, 100, 100);
           ctx.strokeRect(x, y, 100, 100);
         } else {
-          ctx.fillStyle = bandColor(populationBands, value < 0 ? null : value);
+          ctx.fillStyle = value === null || value < 0 ? populationNoData : bandColor(populationBands, value);
           ctx.fillRect(x, y, 100, 100);
         }
       }
@@ -563,7 +566,7 @@
       note = pointClasses.map(({label}, index) => number(counts[index]) + " " + label.toLowerCase()).join(" · ");
     } else if (state.mode === "population") {
       values = [stat("2025", "Estimate year"), stat("100 m", "Raster pixel size")];
-      note = "Each pixel shows a modeled estimate. Select a pixel to read it. Purple indicates NoData.";
+      note = "Select a pixel to read its WorldPop estimate. Gray means the estimate is unavailable. A value of zero is included in the lightest band.";
     } else if (state.mode === "health") {
       const mapped = grid.cells.filter((cell) => cell.distance !== null).length;
       values = [stat(number(mapped), "Cells with distances"), stat(number(grid.cells.length - mapped), "Cells with unavailable distances")];
@@ -597,7 +600,7 @@
   function updateLegend() {
     const legend = get("legend");
     const below = get("health-legend-mobile");
-    below.hidden = state.mode !== "health";
+    below.hidden = state.mode !== "health" && state.mode !== "population";
     legend.hidden = state.mode === "basemap";
     if (legend.hidden) return;
     const row = (label, style, kind = "") =>
@@ -620,7 +623,7 @@
       colors = pointClasses.map(({color, label}) => row(label, "background:" + color, "swatch-point")).join("");
     } else if (state.mode === "population") {
       title = "Estimated people per pixel";
-      colors = bandRows(populationBands) + missing;
+      colors = bandRows([...populationBands].reverse()) + row("No data", "background:" + populationNoData);
     } else if (state.mode === "health") {
       title = inputVisible("population") ? "Distance · borders" : "Road distance";
       const bands = [...accessBands].reverse();
@@ -751,7 +754,7 @@
     get("health-key").hidden = !inputVisible("health");
     get("health-key").innerHTML = services.key;
     if (inputVisible("health") && inputVisible("population") && state.mode === "health") {
-      get("panel-intro").textContent = "Cell borders show road distance from green (near) to red (far). Blue shading shows population. Turn off Population to see filled distance cells.";
+      get("panel-intro").textContent = "Borders show road distance from green (near) to red (far). Cyan to purple shading shows population. Turn off Population to see filled distance cells.";
     }
     if (showServices && state.mode === "basemap") {
       get("panel-title").textContent = "Mapped services";
