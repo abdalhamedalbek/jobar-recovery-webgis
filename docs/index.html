@@ -12,6 +12,8 @@
   <script defer src="basemap-data.js"></script>
   <script defer src="basemap.js"></script>
   <script defer src="relief.js"></script>
+  <script defer src="services-data.js"></script>
+  <script defer src="services.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -40,6 +42,7 @@
           <button type="button" data-layer="points" aria-pressed="false">Damage points</button>
           <button type="button" data-layer="population" aria-pressed="false">Population</button>
           <button type="button" data-layer="health" aria-pressed="false">Health access</button>
+          <button type="button" id="services-toggle" aria-pressed="false" aria-controls="service-panel">Services</button>
         </div>
       </div>
       <div class="walkthrough-group">
@@ -91,10 +94,12 @@
             </div>
           </div>
           <div class="map-ui legend" id="legend" aria-label="Map legend"></div>
+          <div id="service-tip" role="status" hidden></div>
           <a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
           <div class="map-ui distance-scale" id="distance-scale" aria-hidden="true"><span></span><b></b></div>
           <div class="map-error" id="map-error" hidden>The map data could not load. Reopen this page.</div>
         </div>
+        <div id="health-legend-mobile" hidden></div>
         <div class="map-footer">
           <span id="map-hint">Drag to rotate and tilt. Select a column to see its details.</span>
           <label class="roads-toggle"><input type="checkbox" id="roads-toggle" checked> Streets</label>
@@ -105,6 +110,7 @@
         <div class="panel-head" aria-live="polite">
           <h2 id="panel-title">Study area</h2>
           <p id="panel-intro"></p>
+          <div id="health-key" hidden></div>
           <div class="visible-layers"><span>On this map</span><span id="visible-layers"></span></div>
           <label class="layer-details" id="layer-details-control" hidden>
             <span>Layer details</span>
@@ -125,6 +131,15 @@
             <button type="button" data-coverage="50" aria-pressed="false">50%</button>
             <button type="button" data-coverage="100" aria-pressed="false">100%</button>
           </div>
+        </section>
+        <section id="service-panel" hidden aria-label="Mapped services">
+          <div class="service-heading"><h3>Services</h3><button type="button" id="all-services">Show all</button></div>
+          <div class="service-filters">
+            <select id="service-type" aria-label="Show one service type"></select>
+            <button type="button" id="pharmacies">Pharmacies</button>
+          </div>
+          <div id="service-groups" role="group" aria-label="Filter service groups"></div>
+          <p id="service-note"></p>
         </section>
         <div id="overview" class="overview" aria-live="polite"></div>
         <section id="selection" class="selection" aria-labelledby="selection-title" aria-live="polite">
@@ -150,7 +165,8 @@
     <dl class="about-notes">
       <div><dt>Local basemap</dt><dd>Mapped streets, building outlines, land use, and waterways provide geographic context for Jobar and Eastern Ghouta.</dd></div>
       <div><dt>Recorded damage</dt><dd>The 2016 satellite assessment classifies recorded building damage as destroyed, severe, or moderate. A zero indicates that the available assessment contains no damage record for that cell.</dd></div>
-      <div><dt>Map layers</dt><dd>Turn layers on or off individually. Violet squares show missing population data, dots show recorded damage, blue shading shows estimated population, and colored grid outlines show access to health care.</dd></div>
+      <div><dt>Map layers</dt><dd>Violet squares show missing population data, dots show recorded damage and blue shading shows estimated population. Health access uses green for shorter road distances and red for longer ones. With Population on, the distance colors move to the cell borders.</dd></div>
+      <div><dt>Services</dt><dd>OpenStreetMap points and service areas appear as markers. Each area has a point inside it. Nearby markers may be offset with a short line to their location. Only mapped hospitals and clinics were used to measure health access. Other services, including pharmacies, are shown for context and do not affect priority. The map does not verify opening status.</dd></div>
       <div><dt>Reconstruction priority</dt><dd>The baseline score gives equal weight to recorded damage, estimated population, and difficulty reaching health care. The access measure is road-network distance to the nearest mapped hospital or clinic. A score requires data for all three indicators.</dd></div>
       <div><dt>Expanding coverage</dt><dd>Scenarios start with the highest-priority eligible damaged cells. The percentage caps the share of eligible land area on the selected grid. A financial budget scenario would require estimates of intervention costs.</dd></div>
       <div><dt>Grid resolution</dt><dd>The 100 m grid shows more local detail, and the 250 m grid shows broader patterns. Switch between them to compare the same place.</dd></div>

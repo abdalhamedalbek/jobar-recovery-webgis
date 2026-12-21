@@ -33,7 +33,7 @@
     },
     health: {
       title: "Health access",
-      intro: "Cell outlines show the estimated road-network distance to the nearest mapped hospital or clinic.",
+      intro: "Green cells have shorter routes to a hospital or clinic. Red cells have longer routes. Select a cell to highlight its nearest mapped facility.",
       grid: true,
     },
     priority: {
@@ -90,11 +90,12 @@
     {min: 0, color: "#d7e9ee", label: "Under 25"},
   ];
   const accessBands = [
-    {min: 3000, color: "#944627", label: "3 km or more"},
-    {min: 1500, color: "#b97230", label: "1.5 to under 3 km"},
-    {min: 750, color: "#cb9a55", label: "0.75 to under 1.5 km"},
-    {min: 0, color: "#d8ba83", label: "Under 0.75 km"},
+    {min: 3000, color: "#c63345", label: "3 km or more"},
+    {min: 1500, color: "#f79237", label: "1.5 – <3 km"},
+    {min: 750, color: "#f3db52", label: "750 m – <1.5 km"},
+    {min: 0, color: "#17a674", label: "Under 750 m"},
   ];
+  const noRoute = "#9ba9b7";
   const stabilityBands = [
     {min: 95, color: "#275958", label: "95–100%"},
     {min: 50, color: "#548887", label: "50 to under 95%"},
@@ -155,6 +156,9 @@
 
   const maskPath = trace(data.mask);
   const districts = data.districts.map(makeMapFeature);
+  const services = window.createServiceOverlay(ctx, queueDraw, (x, y) =>
+    districts.find(d => pointInPolygon(d.rings, x, y))?.name);
+  let servicesEnabled = false;
   const mapLabels = [...districts, ...basemap.labels];
   const qualityCounts = [0, 0];
   for (const value of walkthrough.quality.rows.flat()) {
@@ -329,8 +333,16 @@
     ctx.lineWidth = 0.62 / scale;
     for (const cell of visibleCells) {
       if (inputVisible("health")) {
-        ctx.strokeStyle = bandColor(accessBands, cell.distance);
-        ctx.lineWidth = (cell.distance === null ? 0.6 : 1) / scale;
+        const color = cell.distance === null ? noRoute : bandColor(accessBands, cell.distance);
+        if (inputVisible("population")) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.35 / scale;
+        } else {
+          ctx.fillStyle = color + "df";
+          ctx.fill(cell.path, "evenodd");
+          ctx.strokeStyle = "#ffffff58";
+          ctx.lineWidth = 0.55 / scale;
+        }
       } else {
         ctx.fillStyle = cellColor(cell);
         ctx.fill(cell.path, "evenodd");
@@ -388,10 +400,17 @@
     ctx.textAlign = "center";
     ctx.font = "700 " + (width <= 490 ? 12 : 14) + 'px "Segoe UI", Tahoma, sans-serif';
     ctx.lineJoin = "round";
+    services.draw(x, y, scale, width, height, state.mode === "health" ? state.selected : null);
     const placed = [];
     for (const district of mapLabels) {
-      const px = x + scale * district.label[0], py = y + scale * district.label[1];
+      let px = x + scale * district.label[0], py = y + scale * district.label[1];
       if (px < 32 || px > width - 32 || py < 11 || py > height - 14) continue;
+      if (district.rings && (inputVisible("health") || (servicesEnabled && isLayerMap()))) {
+        const [dx, dy] = services.labelOffset(px, py, ctx.measureText(district.name).width / 2,
+          (u, v) => u > 32 && u < width - 32 && v > 11 && v < height - 14 &&
+            pointInPolygon(district.rings, ...screenToWorld(u, v)));
+        px += dx; py += dy;
+      }
       if (placed.some(([a, b]) => Math.abs(a - px) < 43 && Math.abs(b - py) < 21)) continue;
       ctx.lineWidth = 3.4;
       ctx.strokeStyle = "#fbfffbdc";
@@ -548,7 +567,7 @@
     } else if (state.mode === "health") {
       const mapped = grid.cells.filter((cell) => cell.distance !== null).length;
       values = [stat(number(mapped), "Cells with distances"), stat(number(grid.cells.length - mapped), "Cells with unavailable distances")];
-      note = "Darker cell outlines show longer routes. Switch between the 100 m and 250 m grids to compare the pattern.";
+      note = "Distances follow the road network. Gray means no route distance was available. Mapped locations do not confirm that a facility is open.";
     } else if (state.mode === "stability") {
       const stable = grid.cells.filter((cell) => cell.stability >= 95).length;
       values = [stat(number(1000), "Weight combinations"), stat(number(stable), "Cells in top 20% in at least 95% of runs")];
@@ -577,6 +596,8 @@
 
   function updateLegend() {
     const legend = get("legend");
+    const below = get("health-legend-mobile");
+    below.hidden = state.mode !== "health";
     legend.hidden = state.mode === "basemap";
     if (legend.hidden) return;
     const row = (label, style, kind = "") =>
@@ -601,8 +622,11 @@
       title = "Estimated people per pixel";
       colors = bandRows(populationBands) + missing;
     } else if (state.mode === "health") {
-      title = "Distance to health care";
-      colors = accessBands.map(({color, label}) => outline(label, color)).join("") + outline("Distance unavailable", missingColor);
+      title = inputVisible("population") ? "Distance · borders" : "Road distance";
+      const bands = [...accessBands].reverse();
+      colors = inputVisible("population")
+        ? bands.map(({color, label}) => outline(label, color)).join("") + outline("Unavailable", noRoute)
+        : bandRows(bands) + row("Unavailable", "background:" + noRoute);
     } else if (state.mode === "stability") {
       title = "Runs in the top 20%";
       colors = bandRows(stabilityBands) + missing;
@@ -621,6 +645,8 @@
     }
     legend.innerHTML = "<h3>" + title + "</h3><div class='legend-colors'>" + colors + "</div>" +
       (extra ? "<div class='legend-note'>" + extra + "</div>" : "");
+    legend.classList.toggle("health-legend", !below.hidden);
+    if (!below.hidden) below.innerHTML = legend.innerHTML;
   }
 
   function displayMetric(value, decimals = 0, suffix = "") {
@@ -665,7 +691,10 @@
     const heading = "<div class='selection-code'><bdi>" + esc(cell.id) + "</bdi><span>" + state.grid + " m</span></div>";
     let body = "";
     if (state.mode === "health") {
-      body = facts([["Distance to health care", displayMetric(cell.distance === null ? null : cell.distance / 1000, 2, " km")]]);
+      const site = services.destination(cell.id);
+      body = facts([["Road distance", displayMetric(cell.distance === null ? null : cell.distance / 1000, 2, " km")],
+        ["Nearest facility", site ? site.label : "Unavailable"],
+        ...(site?.district ? [["Facility area", site.district]] : [])]);
     } else if (state.mode === "stability") {
       body = facts([["Runs in the top 20%", displayMetric(cell.stability, 1, "%")],
         ["Baseline priority score", displayMetric(cell.score === null ? null : 100 * cell.score, 1, " / 100")]]);
@@ -713,7 +742,21 @@
     const visible = Object.entries(layerLabels).filter(([layer]) => inputVisible(layer));
     const layers = get("visible-layers");
     layers.hidden = !isLayerMap();
-    layers.textContent = visible.length ? visible.map(([, label]) => label).join(" · ") : "Local basemap";
+    const showServices = servicesEnabled && isLayerMap();
+    services.sync(inputVisible("health"), showServices);
+    get("services-toggle").setAttribute("aria-pressed", String(showServices));
+    const labels = visible.map(([, label]) => label);
+    if (showServices) labels.push("Services");
+    layers.textContent = labels.join(" · ") || "Local basemap";
+    get("health-key").hidden = !inputVisible("health");
+    get("health-key").innerHTML = services.key;
+    if (inputVisible("health") && inputVisible("population") && state.mode === "health") {
+      get("panel-intro").textContent = "Cell borders show road distance from green (near) to red (far). Blue shading shows population. Turn off Population to see filled distance cells.";
+    }
+    if (showServices && state.mode === "basemap") {
+      get("panel-title").textContent = "Mapped services";
+      get("panel-intro").textContent = "Select a marker to see its type and area. Zoom in to separate nearby locations.";
+    }
     get("layer-details-control").hidden = visible.length < 2;
     const details = get("layer-details");
     details.replaceChildren(...visible.map(([layer, label]) => new Option(label, layer)));
@@ -722,6 +765,7 @@
     get("map-hint").textContent = isRelief()
       ? "Drag to rotate and tilt. Select a column for details."
       : "Drag to pan." + (canInspect() ? " Select a " + mapFeature + " to see its details." : "");
+    if (showServices || inputVisible("health")) get("map-hint").textContent += " Select a marker for its type and area.";
     canvas.setAttribute("aria-label", isRelief()
       ? "Interactive 3D map. Use arrow keys to rotate or tilt, plus or minus to zoom, and Enter to select the center."
       : "Interactive map. Use arrow keys to pan and plus or minus to zoom."
@@ -761,6 +805,11 @@
     updateView();
   }
 
+  get("services-toggle").addEventListener("click", () => {
+    servicesEnabled = !isLayerMap() || !servicesEnabled;
+    if (!isLayerMap()) showMode([...state.layers].at(-1) || "basemap");
+    else updateView();
+  });
   document.querySelectorAll("[data-layer]").forEach((button) => button.addEventListener("click", () => {
     const layer = button.dataset.layer;
     if (inputVisible(layer)) {
@@ -875,25 +924,30 @@
       return;
     }
     if (pointers.size) return;
+    if (services.hover(point)) {
+      canvas.style.cursor = "pointer";
+      if (state.hovered) { state.hovered = null; queueDraw(); }
+      return;
+    }
     const cell = cellAt(point);
     const id = cell ? cell.id : null;
     if (id !== state.hovered) {
       state.hovered = id;
-      canvas.style.cursor = id ? "pointer" : "grab";
       queueDraw();
     }
+    canvas.style.cursor = id ? "pointer" : "grab";
   });
   function pointerEnd(event, cancelled = false) {
     if (!pointers.has(event.pointerId)) return;
     pointers.delete(event.pointerId);
-    if (drag && !drag.moved && !cancelled && canInspect()) inspectAt(pointerXY(event));
+    if (drag && !drag.moved && !cancelled && !services.click(pointerXY(event)) && canInspect()) inspectAt(pointerXY(event));
     drag = null;
     pinch = null;
     canvas.classList.remove("dragging");
   }
   canvas.addEventListener("pointerup", pointerEnd);
   canvas.addEventListener("pointercancel", (event) => pointerEnd(event, true));
-  canvas.addEventListener("pointerleave", () => { state.hovered = null; queueDraw(); });
+  canvas.addEventListener("pointerleave", () => { services.hover(null); state.hovered = null; queueDraw(); });
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
     zoom(event.deltaY > 0 ? 1 / 1.16 : 1.16, ...pointerXY(event));
