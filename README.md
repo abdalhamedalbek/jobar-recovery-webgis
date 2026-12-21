@@ -1,6 +1,6 @@
 # Reconstruction Priorities in Jobar and Eastern Ghouta, Syria
 
-[Open the interactive WebGIS](https://abdalhamedalbek.github.io/jobar-recovery-webgis/)  ·  [GitHub repository](https://github.com/abdalhamedalbek/jobar-recovery-webgis)
+[Open the interactive WebGIS](https://abdalhamedalbek.github.io/jobar-recovery-webgis/)  ·  [GitHub repository](https://github.com/abdalhamedalbek/jobar-recovery-webgis)  ·  [Zenodo DOI 10.5281/zenodo.25463950](https://doi.org/10.5281/zenodo.25463950)
 
 **Where should field teams assess reconstruction needs first?** This map compares nine areas around Jobar in the Damascus region. It combines recorded damage, estimated population and road access to health care. Move the coverage slider to see which places enter the plan as more land can be considered.
 
@@ -75,4 +75,4 @@ See [Data sources and terms of use](DATA_SOURCES.md) for UNITAR–UNOSAT, WorldP
 
 ## Suggested citation
 
-Albeik, A., Al-Habbari, A. M., & Qurabi, S. (2026). *Reconstruction Priorities in Jobar and Eastern Ghouta, Syria* (v1.0.0) [Interactive WebGIS and analysis code]. GitHub. https://github.com/abdalhamedalbek/jobar-recovery-webgis
+Albeik, A., Al-Habbari, A. M., & Qurabi, S. (2026). *Reconstruction Priorities in Jobar and Eastern Ghouta, Syria* (v1.0.0) [Interactive WebGIS and analysis code]. Zenodo. https://doi.org/10.5281/zenodo.25463950
