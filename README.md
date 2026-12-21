@@ -6,7 +6,7 @@
 
 ## Geographic Information Systems project
 
-**Course instructor** — Dr.Öğr.Üyesi SOHAIB K M ABUJAYYAB
+**Supervisor** — Dr.Öğr.Üyesi SOHAIB K M ABUJAYYAB
 
 - ABDALHAMID ALBEIK
 - ABDULRAHMAN MAEEN AL-HABBARI
